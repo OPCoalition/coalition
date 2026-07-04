@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Coalition — Rust Counter-Raid Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b;--panel:#111113;--panel2:#18181b;--panel3:#1f1f23;
+  --border:#2e2e33;--border2:#3f3f46;
+  --orange:#c2410c;--orange2:#ea580c;--oglow:rgba(194,65,12,.14);
+  --text:#e4e4e7;--text2:#a1a1aa;--text3:#71717a;
+  --yellow:#d97706;--yellow2:#fbbf24;
+  --red:#dc2626;--red2:#f87171;
+  --blue:#3b82f6;--blue2:#93c5fd;
+  --purple:#7c3aed;--purple2:#c4b5fd;
+  --green:#16a34a;--green2:#4ade80;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Consolas','Courier New',monospace;font-size:13px;height:100vh;overflow:hidden;}
+button{font-family:inherit;cursor:pointer;}
+input,textarea{font-family:inherit;}
+a{color:var(--blue2);text-decoration:none;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--panel);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.app{display:grid;grid-template-rows:42px 1fr;grid-template-columns:220px 1fr 290px;grid-template-areas:"tb tb tb" "sb mn al";height:100vh;}
+
+/* TOPBAR */
+.topbar{grid-area:tb;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--orange2);}
+.brand-tag{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--border2);padding:2px 6px;border-radius:3px;}
+.topbar-r{display:flex;align-items:center;gap:8px;}
+.pill{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px 10px;border-radius:3px;border:1px solid var(--border2);background:var(--panel2);color:var(--text3);cursor:pointer;transition:all .12s;}
+.pill.on{border-color:rgba(22,163,74,.5);color:var(--green2);background:rgba(22,163,74,.08);}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.tier-btn{font-size:10px;font-weight:700;text-transform:uppercase;padding:4px 12px;border-radius:3px;border:1px solid var(--border2);background:var(--panel2);color:var(--text3);cursor:pointer;}
+.tier-btn.premium{border-color:rgba(217,119,6,.5);background:rgba(217,119,6,.1);color:var(--yellow2);}
+.tier-btn.active{border-color:rgba(234,88,12,.5);background:var(--oglow);color:var(--orange2);}
+
+/* SIDEBAR */
+.sidebar{grid-area:sb;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sb-hd{padding:10px 12px 6px;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);border-bottom:1px solid var(--border);}
+.srv-list{flex:1;overflow-y:auto;padding:6px;}
+.srv-btn{width:100%;text-align:left;padding:9px 10px;border-radius:4px;border:1px solid transparent;background:transparent;color:var(--text2);margin-bottom:3px;transition:all .12s;}
+.srv-btn:hover{background:var(--panel2);border-color:var(--border);}
+.srv-btn.on{background:var(--oglow);border-color:rgba(234,88,12,.35);color:var(--text);}
+.srv-name{font-size:12px;font-weight:600;margin-bottom:3px;}
+.srv-meta{font-size:10px;color:var(--text3);display:flex;justify-content:space-between;}
+.srv-btn.on .srv-meta{color:var(--text2);}
+.pop-bar{height:2px;background:var(--border2);border-radius:1px;margin-top:5px;overflow:hidden;}
+.pop-fill{height:100%;background:var(--orange2);border-radius:1px;}
+.pop-fill.full{background:var(--red);}
+.sb-ft{padding:10px 12px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);line-height:1.6;}
+
+/* MAIN */
+.main{grid-area:mn;display:flex;flex-direction:column;overflow:hidden;}
+.main-hd{padding:8px 16px;border-bottom:1px solid var(--border);background:var(--panel);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.tabs{display:flex;gap:2px;}
+.tab{font-size:11px;padding:5px 14px;border-radius:3px;border:1px solid transparent;background:transparent;color:var(--text3);cursor:pointer;transition:all .12s;}
+.tab:hover{color:var(--text2);background:var(--panel2);}
+.tab.on{background:var(--oglow);border-color:rgba(234,88,12,.4);color:var(--orange2);font-weight:600;}
+.body{flex:1;overflow-y:auto;padding:16px;}
+
+/* BUTTONS */
+.btn{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 14px;border-radius:3px;border:none;background:var(--orange2);color:#fff;cursor:pointer;}
+.btn:hover{background:var(--orange);}
+.btn.sm{font-size:10px;padding:5px 10px;}
+.btn.locked{background:var(--panel3);color:var(--text3);border:1px solid var(--border);cursor:default;}
+.btn-ghost{font-size:10px;padding:5px 10px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;}
+.btn-ghost:hover{border-color:var(--red2);color:var(--red2);}
+
+/* FEED */
+.ey{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);}
+.feed-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.c-card{border:1px solid var(--border);border-radius:6px;padding:13px 16px;background:var(--panel);margin-bottom:8px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;transition:border-color .12s;}
+.c-card:hover{border-color:var(--border2);}
+.c-card.bumped{border-color:rgba(217,119,6,.4);background:rgba(217,119,6,.04);}
+.c-card.hunt{border-color:rgba(124,58,237,.3);background:rgba(124,58,237,.04);}
+.c-title{font-size:14px;font-weight:700;margin-bottom:5px;}
+.c-meta{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.c-meta .gr{color:var(--orange2);font-weight:700;}
+.badge-sm{font-size:9px;text-transform:uppercase;padding:2px 6px;border-radius:2px;margin-right:4px;border:1px solid;}
+.badge-feat{color:var(--yellow2);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06);}
+.badge-hunt{color:var(--purple2);border-color:rgba(196,181,253,.3);background:rgba(124,58,237,.08);}
+.gen-b{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 8px;border-radius:3px;border:1px solid;margin-top:6px;}
+.gen-b.hi{color:var(--yellow2);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06);}
+.gen-b.mid{color:var(--text2);border-color:var(--border);}
+.gen-b.lo{color:var(--red2);border-color:rgba(248,113,113,.3);}
+.gen-b.nw{color:var(--text3);border-color:var(--border);font-style:italic;}
+.join-btn{font-size:12px;font-weight:700;text-transform:uppercase;padding:8px 20px;border-radius:3px;border:none;white-space:nowrap;background:var(--orange2);color:#fff;cursor:pointer;}
+.join-btn:hover{background:var(--orange);}
+.empty{text-align:center;padding:48px 24px;border:1px dashed var(--border2);border-radius:6px;color:var(--text3);}
+.rec-note{font-size:11px;color:var(--text3);border:1px solid var(--border);border-radius:4px;padding:8px 12px;margin-bottom:12px;background:var(--panel2);}
+
+/* ADS */
+.ad{border:1px dashed var(--border2);border-radius:5px;background:var(--panel2);display:flex;align-items:center;gap:14px;padding:10px 16px;position:relative;overflow:hidden;margin-bottom:8px;}
+.ad-lbl{position:absolute;top:4px;left:8px;font-size:8px;letter-spacing:.1em;color:var(--border2);text-transform:uppercase;}
+.ad-icon{width:44px;height:44px;border-radius:4px;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ad-title{font-size:12px;font-weight:700;margin-bottom:2px;}
+.ad-desc{font-size:10px;color:var(--text3);line-height:1.4;margin-bottom:5px;}
+.ad-cta{font-size:10px;padding:3px 10px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;}
+.ad-cta:hover{border-color:var(--orange2);color:var(--orange2);}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--oglow);border:1px solid rgba(234,88,12,.25);border-radius:5px;padding:9px 12px;margin-bottom:10px;}
+.nudge span{font-size:11px;color:var(--text2);line-height:1.5;}
+.nudge strong{color:var(--orange2);}
+.nudge button{font-size:10px;font-weight:700;padding:5px 12px;border-radius:3px;border:none;background:var(--orange2);color:#fff;cursor:pointer;white-space:nowrap;}
+
+/* LEADERBOARD */
+.lb-note{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin-bottom:12px;background:var(--panel2);line-height:1.6;}
+.lb-tbl{border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.lb-row{display:grid;grid-template-columns:44px 1fr 140px 80px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);}
+.lb-row:last-child{border-bottom:none;}
+.lb-row:hover{background:var(--panel2);}
+.lb-rank{font-size:15px;font-weight:700;color:var(--text3);}
+.lb-rank.r1{color:var(--yellow2);}
+.lb-rank.r2{color:#d4d4d8;}
+.lb-rank.r3{color:#c2845c;}
+.lb-nm{font-weight:700;}
+.lb-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+.lb-stars{text-align:right;}
+.lb-sf{color:var(--yellow2);font-size:13px;letter-spacing:1px;}
+.lb-sc{font-size:10px;color:var(--text3);margin-top:2px;}
+.lb-ops{text-align:right;font-weight:700;color:var(--orange2);}
+.lb-ops-sub{font-size:10px;color:var(--text3);font-weight:400;}
+
+/* PROFILE */
+.prof-wrap{display:grid;grid-template-columns:270px 1fr;gap:14px;height:100%;overflow:hidden;}
+.prof-l{display:flex;flex-direction:column;gap:10px;overflow-y:auto;}
+.prof-card{border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:16px;}
+.prof-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--orange2),#7c2d12);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:8px;}
+.prof-name{font-size:16px;font-weight:700;}
+.prof-tier{font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:3px;border:1px solid;display:inline-block;margin-top:3px;}
+.prof-tier.premium{color:var(--yellow2);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);}
+.prof-tier.free{color:var(--text3);border-color:var(--border2);}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);}
+.stat-row:last-child{border-bottom:none;}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
+.stat-val{font-size:13px;font-weight:700;}
+.prog-bar{height:6px;background:var(--border2);border-radius:3px;overflow:hidden;margin-top:4px;}
+.prog-fill{height:100%;background:var(--orange2);border-radius:3px;}
+.medals-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.medal{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid;cursor:default;}
+.medal.common{color:var(--text2);border-color:var(--border2);background:var(--panel2);}
+.medal.rare{color:var(--blue2);border-color:rgba(147,197,253,.3);background:rgba(59,130,246,.08);}
+.medal.epic{color:var(--purple2);border-color:rgba(196,181,253,.3);background:rgba(124,58,237,.08);}
+.medal.legendary{color:var(--yellow2);border-color:rgba(251,191,36,.4);background:rgba(217,119,6,.1);}
+
+/* ACHIEVEMENT BROWSER */
+.ach-wrap{display:flex;flex-direction:column;gap:10px;overflow:hidden;}
+.ach-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.ach-search{background:var(--panel2);border:1px solid var(--border2);border-radius:3px;padding:6px 10px;font-size:12px;color:var(--text);width:190px;}
+.ach-search:focus{outline:none;border-color:rgba(234,88,12,.5);}
+.cat-btn{font-size:10px;padding:4px 10px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;}
+.cat-btn:hover{border-color:var(--border2);color:var(--text2);}
+.cat-btn.on{border-color:rgba(234,88,12,.4);color:var(--orange2);background:var(--oglow);}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow-y:auto;padding-right:2px;}
+.ach-card{border:1px solid var(--border);border-radius:6px;padding:10px 12px;background:var(--panel);}
+.ach-card.done{border-color:rgba(22,163,74,.3);background:rgba(22,163,74,.04);}
+.ach-card.grp{border-color:rgba(234,88,12,.25);}
+.ach-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px;}
+.ach-name{font-size:12px;font-weight:700;line-height:1.3;}
+.ach-badges{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex-shrink:0;}
+.abadge{font-size:9px;padding:1px 6px;border-radius:2px;border:1px solid;white-space:nowrap;}
+.abadge.grp{color:var(--orange2);border-color:rgba(234,88,12,.4);background:rgba(234,88,12,.08);}
+.abadge.done{color:var(--green2);border-color:rgba(22,163,74,.4);background:rgba(22,163,74,.08);}
+.ach-desc{font-size:10px;color:var(--text3);line-height:1.4;margin-bottom:6px;}
+.ach-players{font-size:9px;color:var(--text3);margin-bottom:6px;}
+.hunt-btn{font-size:10px;font-weight:700;padding:4px 10px;border-radius:3px;border:none;background:var(--orange2);color:#fff;cursor:pointer;width:100%;}
+.hunt-btn:hover{background:var(--orange);}
+.hunt-btn.locked{background:var(--panel3);color:var(--text3);border:1px solid var(--border);cursor:default;}
+
+/* OPS */
+.ops-wrap{display:flex;flex-direction:column;gap:12px;height:100%;}
+.briefing{border:1px solid rgba(234,88,12,.3);border-radius:6px;background:rgba(194,65,12,.06);padding:14px 16px;}
+.b-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.b-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--orange2);margin-bottom:3px;}
+.b-title{font-size:16px;font-weight:700;}
+.b-obj{font-size:12px;color:var(--text2);margin-top:3px;}
+.b-obj strong{color:var(--orange2);}
+.b-acts{display:flex;gap:8px;align-items:center;}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.ib{background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:8px 10px;}
+.ib .lbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px;}
+.ib .val{font-size:11px;color:var(--text2);line-height:1.5;}
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;margin-top:4px;}
+.r-chip{display:flex;align-items:flex-start;gap:6px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);background:var(--panel2);}
+.rank-badge{font-size:9px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:2px;border:1px solid;white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.rank-badge.general{color:var(--yellow2);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08);}
+.rank-badge.recruit{color:var(--text3);border-color:var(--border2);}
+.r-name{font-size:11px;font-weight:600;}
+.r-tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px;}
+.r-tag{font-size:9px;padding:1px 5px;border-radius:2px;border:1px solid rgba(234,88,12,.3);color:var(--orange2);background:rgba(234,88,12,.06);}
+
+/* MAP */
+.map-sec{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:6px;overflow:hidden;flex:1;min-height:0;}
+.map-hd{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--panel2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.pin-ctrl{display:flex;gap:5px;}
+.pin-btn{font-size:10px;padding:4px 10px;border-radius:3px;border:1px solid;background:transparent;cursor:pointer;opacity:.45;}
+.pin-btn.on{opacity:1;background:var(--panel3);}
+.pin-btn.zerg{border-color:var(--red);color:var(--red2);}
+.pin-btn.breach{border-color:var(--blue);color:var(--blue2);}
+.pin-btn.draw{border-color:var(--purple);color:var(--purple2);}
+.pin-btn.locked{border-color:var(--border);color:var(--text3);opacity:.3;cursor:default;}
+.map-scroll{overflow:auto;flex:1;}
+.map-grid{display:grid;background:var(--border);gap:1px;width:max-content;}
+.mhd,.mrl{background:var(--bg);color:var(--text3);font-size:9px;display:flex;align-items:center;justify-content:center;}
+.mcell{background:var(--panel2);width:22px;height:22px;position:relative;border:none;cursor:pointer;}
+.mcell:hover{background:var(--panel3);}
+.pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;}
+.pin.zerg_sighting{background:var(--red);box-shadow:0 0 4px var(--red);}
+.pin.breach_point{background:var(--blue);box-shadow:0 0 4px var(--blue);}
+.pin.drawn{background:var(--purple);box-shadow:0 0 4px var(--purple);}
+.pin.team{animation:gpulse 1.6s ease-out infinite;}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(234,88,12,.7);}100%{box-shadow:0 0 0 8px rgba(234,88,12,0);}}
+.map-ft{padding:4px 10px;font-size:10px;color:var(--text3);background:var(--panel2);border-top:1px solid var(--border);flex-shrink:0;}
+
+/* DEBRIEF */
+.db-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.db-card{border:1px solid var(--border);border-radius:6px;padding:12px;background:var(--panel);}
+.db-player{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700;}
+.role-picker{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.role-btn{font-size:10px;padding:4px 10px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;}
+.role-btn:hover{border-color:var(--border2);color:var(--text2);}
+.role-btn.sel{border-color:rgba(234,88,12,.5);color:var(--orange2);background:rgba(234,88,12,.08);}
+.note-field{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:3px;padding:6px 8px;font-size:11px;color:var(--text);resize:none;}
+.note-field:focus{outline:none;border-color:var(--border2);}
+
+/* ALERTS */
+.alerts-col{grid-area:al;display:flex;flex-direction:column;border-left:1px solid var(--border);background:var(--panel);overflow:hidden;}
+.al-hd{padding:9px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green2);animation:blink 1.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.al-feed{flex:1;overflow-y:auto;}
+.al-item{padding:10px 14px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;}
+.al-item:hover{background:var(--panel2);}
+.al-icon{font-size:15px;}
+.al-title{font-size:12px;font-weight:600;margin-bottom:2px;}
+.al-sub{font-size:10px;color:var(--text3);}
+.al-time{font-size:9px;color:var(--text3);white-space:nowrap;padding-top:2px;}
+.al-item.death .al-title{color:var(--red2);}
+.al-item.cargo .al-title{color:var(--blue2);}
+.al-item.heli .al-title{color:#fb923c;}
+.al-item.chinook .al-title{color:var(--purple2);}
+.al-item.supply .al-title{color:var(--yellow2);}
+.al-empty{padding:28px 14px;text-align:center;color:var(--text3);font-size:11px;line-height:1.8;}
+.pair-btn{font-size:10px;font-weight:700;padding:6px 14px;border-radius:3px;border:none;background:var(--orange2);color:#fff;cursor:pointer;margin-top:10px;display:inline-block;}
+.pair-btn:hover{background:var(--orange);}
+.pair-btn.locked{background:var(--panel3);color:var(--text3);border:1px solid var(--border);cursor:default;}
+.al-ad{flex-shrink:0;border-top:1px solid var(--border);padding:10px 14px;background:var(--panel2);display:flex;align-items:center;gap:10px;}
+.al-ad-icon{font-size:20px;}
+.al-ad-title{font-size:11px;font-weight:700;margin-bottom:2px;}
+.al-ad-desc{font-size:10px;color:var(--text3);}
+.al-ad-lbl{font-size:8px;color:var(--border2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(2px);}
+.modal{background:var(--panel);border:1px solid var(--border2);border-radius:8px;padding:20px 22px;width:400px;}
+.modal h3{margin:0 0 14px;color:var(--orange2);font-size:14px;}
+.f-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);display:block;margin-bottom:4px;}
+.f-inp{width:100%;background:var(--panel2);border:1px solid var(--border2);border-radius:3px;padding:8px 10px;font-size:12px;color:var(--text);margin-bottom:12px;}
+.f-inp:focus{outline:none;border-color:rgba(234,88,12,.5);}
+.m-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+.m-cancel{font-size:11px;padding:7px 14px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;}
+.m-submit{font-size:11px;font-weight:700;padding:7px 14px;border-radius:3px;border:none;background:var(--orange2);color:#fff;cursor:pointer;}
+.m-submit:hover{background:var(--orange);}
+.m-submit:disabled{opacity:.35;cursor:default;}
+.star-row{display:flex;gap:6px;margin-bottom:12px;}
+.star-btn{font-size:26px;color:var(--border2);background:none;border:none;cursor:pointer;padding:0;line-height:1;}
+.star-btn.on{color:var(--yellow2);}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.t-chip{font-size:10px;padding:4px 10px;border-radius:12px;border:1px solid var(--border2);color:var(--text3);cursor:pointer;}
+.t-chip.sel{border-color:rgba(234,88,12,.5);color:var(--orange2);background:rgba(234,88,12,.08);}
+/* =======================================================================
+   EMBER OPS — V2 "punchy" theme
+   Appended override layer. Re-tunes the token palette (which cascades to
+   everything) and sharpens a few signature components. Structure/JS untouched.
+   ======================================================================= */
+
+:root{
+  /* Warmer, deeper black + warm charcoal panels (oxidised-metal feel) */
+  --bg:#0b0a09; --panel:#141210; --panel2:#1c1917; --panel3:#25201c;
+  --border:#332d27; --border2:#4a4139;
+  /* Hotter ember accent with a real glow */
+  --orange:#c2410c; --orange2:#f2600f; --oglow:rgba(242,96,15,.16);
+  --ember-hi:#ff8a3d;
+  /* Hazard yellow for premium/warning */
+  --yellow:#d97706; --yellow2:#ffb020;
+  --text:#ececec; --text2:#a8a29a; --text3:#78716a;
+  --fdisplay:'Chakra Petch','Oswald','Arial Narrow',system-ui,sans-serif;
+}
+
+/* Ambient: faint warm vignette + hairline hazard glow at the very top */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:radial-gradient(120% 80% at 50% -10%,rgba(242,96,15,.05),transparent 60%);
+}
+
+/* --- Typography: condensed tactical display on headings/controls only --- */
+.brand-name,.tab,.btn,.tier-btn,.ach-name,.c-title,.lb-nm,
+.stat-val,.ey,.sb-hd,.hunt-btn{
+  font-family:var(--fdisplay);
+}
+/* Big stat numbers: heavier + ember so the profile reads like a dossier */
+.stat-val{font-weight:700;letter-spacing:.02em;}
+.brand-name{
+  letter-spacing:.28em;font-weight:700;
+  color:var(--ember-hi);
+  text-shadow:0 0 18px rgba(242,96,15,.35);
+}
+/* Stencil hazard underline under the brand lockup */
+.brand{position:relative;}
+.brand::after{
+  content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;
+  background:repeating-linear-gradient(90deg,var(--orange2) 0 8px,transparent 8px 14px);
+  opacity:.55;
+}
+
+/* --- Tabs: active tab gets an ember underline bar --- */
+.tab{letter-spacing:.06em;text-transform:uppercase;position:relative;}
+.tab.on{
+  background:transparent;border-color:transparent;color:var(--ember-hi);
+  box-shadow:inset 0 -2px 0 var(--orange2);
+}
+
+/* --- Primary buttons: ember gradient + glow, real weight --- */
+.btn:not(.locked){
+  background:linear-gradient(180deg,var(--ember-hi),var(--orange2));
+  color:#180c04;font-weight:700;letter-spacing:.08em;
+  box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 18px rgba(242,96,15,.25);
+}
+.btn:not(.locked):hover{
+  background:linear-gradient(180deg,#ffa15c,var(--orange2));
+  box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 26px rgba(242,96,15,.45);
+}
+
+/* --- SIGNATURE 1: coalition cards as live ops (glowing ember edge) --- */
+.c-card{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--panel),#100e0c);}
+.c-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--orange2);box-shadow:0 0 12px var(--orange2);opacity:.5;
+}
+.c-card:hover::before{opacity:1;}
+.c-card.bumped::before{background:var(--yellow2);box-shadow:0 0 12px var(--yellow2);opacity:1;}
+/* Achievement-hunt coalitions read purple (cooperative), not ember (combat) */
+.c-card.hunt{border-color:rgba(167,139,250,.4);background:linear-gradient(180deg,rgba(124,58,237,.07),transparent);}
+.c-card.hunt::before{background:#a78bfa;box-shadow:0 0 12px #a78bfa;opacity:.7;}
+.c-card.hunt:hover::before{opacity:1;}
+.badge-hunt{color:#0b0a09;background:#a78bfa;border-color:#a78bfa;font-weight:700;letter-spacing:.06em;box-shadow:0 0 10px rgba(167,139,250,.4);}
+/* Bumped/priority cards get a slow hazard shimmer */
+.c-card.bumped::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,176,32,.06) 50%,transparent 60%);
+  background-size:250% 100%;animation:sweep 3.2s linear infinite;
+}
+@keyframes sweep{0%{background-position:120% 0}100%{background-position:-120% 0}}
+
+/* --- SIGNATURE 2: sharpen SOLO vs SQUAD on achievements --- */
+/* Group (squad) achievements: ember-tinted panel + glowing edge */
+.ach-card.grp{
+  border-color:rgba(242,96,15,.35);
+  background:linear-gradient(180deg,rgba(242,96,15,.05),transparent);
+  position:relative;
+}
+.ach-card.grp::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--orange2);box-shadow:0 0 8px var(--orange2);
+}
+.abadge.grp{
+  color:#180c04;background:var(--orange2);border-color:var(--orange2);
+  font-weight:700;letter-spacing:.08em;box-shadow:0 0 10px rgba(242,96,15,.4);
+}
+/* "Needs N players" line: promote from muted grey to a legible ember cue */
+.ach-players{color:var(--ember-hi);font-weight:600;opacity:.9;}
+/* Unlocked achievements: crisp green edge so progress reads instantly */
+.ach-card.done{border-color:rgba(74,222,128,.4);}
+.hunt-btn:not(.locked){
+  background:linear-gradient(180deg,var(--ember-hi),var(--orange2));
+  color:#180c04;font-weight:700;box-shadow:0 0 16px rgba(242,96,15,.3);
+}
+
+/* --- Live status dots: pulse-glow so the board feels operational --- */
+.pill.on .dot{box-shadow:0 0 8px currentColor;animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pop-fill{box-shadow:0 0 6px var(--orange2);}
+.pop-fill.full{box-shadow:0 0 6px var(--red);}
+
+/* --- Premium tier button: hazard-tape energy --- */
+.tier-btn.premium{
+  border-color:var(--yellow2);color:#0b0a09;
+  background:linear-gradient(180deg,var(--yellow2),var(--yellow));
+  font-weight:700;box-shadow:0 0 14px rgba(255,176,32,.25);
+}
+
+/* --- Section eyebrows: ember, tighter, tactical --- */
+.ey,.sb-hd,.sec-title{color:var(--ember-hi);letter-spacing:.18em;opacity:.85;}
+
+/* Accessibility: honour reduced-motion */
+@media (prefers-reduced-motion:reduce){
+  .c-card.bumped::after,.pill.on .dot{animation:none;}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* ===== DATA ===== */
+const COLS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const ROWS = Array.from({length:30},(_,i)=>i+1);
+
+const SERVERS = [
+  {id:"s1",name:"Rustafied US Large", pop:180,max:200,wipe:"3d ago"},
+  {id:"s2",name:"Rustoria EU Main",   pop:150,max:150,wipe:"1d ago"},
+  {id:"s3",name:"Facepunch US 1",     pop:220,max:300,wipe:"5d ago"},
+  {id:"s4",name:"Rustafied EU Small", pop:60, max:100,wipe:"6h ago"},
+];
+
+const SEED_COALITIONS = {
+  s1:[
+    {id:"c1",title:"Counter-Raid Zerg at H12",      grid:"H12",members:14,bumped:true, gear:"Metal facemask · AK/Bolty · 3+ med syringes",comms:"discord.gg/tmp-h12",gen:{name:"Ferret_Actual",stars:4.8,ops:23},hunt:false},
+    {id:"c5",title:"Cool Kids Club run — need 2 more",grid:"D4", members:2, bumped:false,gear:"Boogie boards provided · meet at the beach",comms:"discord.gg/tmp-cool",gen:{name:"BeachBumBaz",  stars:4.6,ops:11},hunt:true, huntName:"Cool Kids Club"},
+    {id:"c2",title:"Breach Trio Compound at S22",    grid:"S22",members:6, bumped:false,gear:"Roadsign · Semi-Auto · Explosive ammo x2",   comms:"discord.gg/tmp-s22",gen:{name:"ScrapKingJr",  stars:2.1,ops:2}, hunt:false},
+    {id:"c6",title:"Battle Bus — 5 seats, chill run",grid:"L11",members:3, bumped:false,gear:"Just bring yourself · car + fuel sorted",  comms:"discord.gg/tmp-bus", gen:{name:"RoadTripRick",stars:4.9,ops:7}, hunt:true, huntName:"Battle Bus"},
+    {id:"c3",title:"Push the Airfield Campers",      grid:"K8", members:9, bumped:false,gear:"Any armour · Shotgun min · Bandages",         comms:"discord.gg/tmp-k8", gen:{name:"NakedAndAfraid",stars:0,  ops:0}, hunt:false},
+    {id:"c7",title:"Getting the Band Together",       grid:"H12",members:3, bumped:false,gear:"Instruments provided · one more needed",   comms:"discord.gg/tmp-band",gen:{name:"JazzHandsJim",stars:4.4,ops:5}, hunt:true, huntName:"Getting the Band Together"},
+  ],
+  s2:[{id:"c4",title:"Suicide Raid on Tower Zerg M5",grid:"M5",members:22,bumped:false,gear:"Coffee can min · Satchels x40",comms:"discord.gg/tmp-m5",gen:{name:"QuietWolf99",stars:4.9,ops:19},hunt:false}],
+  s3:[],s4:[],
+};
+
+const ROSTER = [
+  {id:"r1",name:"Ferret_Actual", role:"general",tags:[]},
+  {id:"r2",name:"QuietWolf99",   role:"recruit", tags:["assassin"]},
+  {id:"r3",name:"BaldEagle_UK",  role:"recruit", tags:["builder","builder"]},
+  {id:"r4",name:"ScrapKingJr",   role:"recruit", tags:[]},
+  {id:"r5",name:"NakedAndAfraid",role:"recruit", tags:["farmer"]},
+];
+
+const ROLE_TAGS = [
+  {id:"assassin",label:"Assassin",icon:"🗡️"},
+  {id:"builder", label:"Builder", icon:"🔨"},
+  {id:"farmer",  label:"Farmer",  icon:"🌽"},
+  {id:"medic",   label:"Medic",   icon:"💊"},
+  {id:"scout",   label:"Scout",   icon:"🔭"},
+];
+
+const REV_TAGS = [
+  {id:"good_callouts",    label:"Good callouts"},
+  {id:"fair_loot",        label:"Fair loot split"},
+  {id:"good_instructions",label:"Clear instructions"},
+  {id:"showed_up",        label:"Showed up & pulled weight"},
+];
+
+const ALERT_META = {
+  death:  {icon:"💀",title:function(a){return a.player+" was killed";},    sub:function(a){return "by "+a.killer+" at grid "+a.grid;}},
+  cargo:  {icon:"🚢",title:function(){return "Cargo Ship has spawned";},   sub:function(){return "Rotate if you need components";}},
+  heli:   {icon:"🚁",title:function(){return "Patrol Heli inbound";},      sub:function(){return "Watch your position";}},
+  chinook:{icon:"🪂",title:function(){return "Chinook (CH47) spotted";},   sub:function(){return "Locked crate drop — move fast";}},
+  supply: {icon:"📦",title:function(a){return "Supply Drop at "+a.grid;},  sub:function(){return "First come first served";}},
+};
+
+const ALERT_SCRIPT = [
+  {delay:4000, type:"heli",   player:null,           killer:null,        grid:null},
+  {delay:9000, type:"death",  player:"QuietWolf99",  killer:"AK-47",     grid:"H12"},
+  {delay:16000,type:"cargo",  player:null,           killer:null,        grid:null},
+  {delay:23000,type:"death",  player:"BaldEagle_UK", killer:"ScrapKing", grid:"S8"},
+  {delay:31000,type:"supply", player:null,           killer:null,        grid:"M15"},
+  {delay:41000,type:"chinook",player:null,           killer:null,        grid:null},
+];
+
+const AD_POOL = [
+  {icon:"🎮",title:"Facepunch Official Merch",      desc:"T-shirts, hoodies and more from the creators of Rust.",        cta:"Shop now"},
+  {icon:"🖥️",title:"GameServerKings — Rust Hosting",desc:"Wipe-ready Rust servers from £8/mo. 1-click install.",         cta:"Get a server"},
+  {icon:"🛡️",title:"RustSkins.io — Trade & Buy",    desc:"The safest place to trade Rust skins. 2M+ items in stock.",    cta:"Browse skins"},
+  {icon:"🎯",title:"Rustoria — Premium Servers",    desc:"High-performance Rust servers. Low ping, active admins.",      cta:"Play now"},
+];
+
+const ACHIEVEMENTS = [
+  {id:"ACH_VISIT_ROAD", name:"Visit a Road", desc:"Visit a road", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_METAL", name:"Collect 300 Metal Ore", desc:"Collect 300 metal ore", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_DESTROY_BARRELS", name:"Destroy 10 Barrels", desc:"Destroy 10 barrels", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_SCRAP", name:"Collect 65 Scrap", desc:"Collect 65 scrap", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_FUEL", name:"Acquire 50 Low Grade Fuel", desc:"Acquire 50 low grade fuel", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_WOOD_100", name:"Collect 100 Wood", desc:"Collect 100 wood from trees", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_WOOD_700", name:"Collect 700 Wood", desc:"Collect 700 wood from trees", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_CLOTH_30", name:"Collect 30 Cloth", desc:"Collect 30 cloth", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_CLOTH_50", name:"Collect 50 Cloth", desc:"Collect 50 cloth", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_COLLECT_STONE", name:"Collect 200 Stone", desc:"Collect 200 stone", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_KILL_ANIMAL", name:"Kill an Animal", desc:"Kill an animal", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_SKIN_ANIMAL", name:"Skin an Animal", desc:"Skin an animal", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_EQUIP_CLOTHING", name:"Equip Clothing", desc:"Equip 3 pieces of clothing", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_RESEARCH_ITEM", name:"Research an Item", desc:"Research an item", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_HIGH_ROLLER", name:"High Roller", desc:"Win 3 rounds of poker at Bandit Camp", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_MISSION_DONE", name:"Mission Accomplished", desc:"Complete 5 missions for NPCs", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_HONEST_WORK", name:"It's Honest Work", desc:"Plant a different seed in every slot in a Large Planter Box", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_SEALBREAKER", name:"Sealbreaker", desc:"Completely fill your hydration bar", cat:"survival", grp:false, players:1, hidden:true},
+  {id:"ACH_GLUTTON", name:"Glutton", desc:"Completely fill your food bar", cat:"survival", grp:false, players:1, hidden:true},
+  {id:"ACH_SAVE_PLANET", name:"Save the Planet", desc:"Recycle 5 empty cans at a recycler", cat:"survival", grp:false, players:1, hidden:true},
+  {id:"ACH_CONSTRUCT_BASE", name:"Construct Base", desc:"Construct a base", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_UPGRADE_BASE", name:"Upgrade Base", desc:"Upgrade your base", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_CAMPFIRE", name:"Craft Camp Fire", desc:"Craft a campfire", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_CAMPFIRE", name:"Place Camp Fire", desc:"Place a campfire", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_HATCHET", name:"Craft Stone Hatchet", desc:"Craft a stone hatchet", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_PICKAXE", name:"Craft Stone Pickaxe", desc:"Craft a stone pickaxe", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_SPEAR", name:"Craft Spear", desc:"Craft a wooden spear", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_PLAN", name:"Craft Building Plan", desc:"Craft a building plan", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_HAMMER", name:"Craft Hammer", desc:"Craft a hammer", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_SLEEPBAG", name:"Craft Sleeping Bag", desc:"Craft a sleeping bag", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_SLEEPBAG", name:"Place Sleeping Bag", desc:"Place a sleeping bag", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_ARROWS", name:"Craft Arrows", desc:"Craft some arrows", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_WOODBOX", name:"Craft Wooden Box", desc:"Craft a wooden box", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_WOODBOX", name:"Place Wooden Box", desc:"Place a wooden box", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_WOODDOOR", name:"Craft Wooden Door", desc:"Craft a wooden door", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_BOW", name:"Craft Hunting Bow", desc:"Craft a hunting bow", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_WOODDOOR", name:"Place Wooden Door", desc:"Place a wooden door", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_LOCK", name:"Craft Lock", desc:"Craft a lock", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_LOCK", name:"Place Lock", desc:"Place a lock", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_LOCK_LOCK", name:"Lock the Lock", desc:"Lock the lock", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_TC", name:"Craft Tool Cupboard", desc:"Craft a tool cupboard", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_TC", name:"Place Tool Cupboard", desc:"Place a tool cupboard", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_BURLAP_S", name:"Craft Burlap Shirt", desc:"Craft a burlap shirt", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_BURLAP_P", name:"Craft Burlap Pants", desc:"Craft burlap pants", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_BURLAP_H", name:"Craft Burlap Headwrap", desc:"Craft a burlap headwrap", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_FURNACE", name:"Place a Furnace", desc:"Place a furnace", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_FURNACE", name:"Craft a Furnace", desc:"Craft a furnace", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_WORKBENCH", name:"Craft a Workbench", desc:"Craft a workbench", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_WORKBENCH", name:"Place a Workbench", desc:"Place a workbench", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_PLACE_RESTABLE", name:"Place a Research Table", desc:"Place a research table", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_MACHETE", name:"Craft a Machete", desc:"Craft a machete", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_RESTABLE", name:"Craft a Research Table", desc:"Craft a research table", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_NAILS", name:"Craft Nailgun Nails", desc:"Craft nailgun nails", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_CRAFT_NAILGUN", name:"Craft a Nailgun", desc:"Craft a nailgun", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_BUCKLE_UP", name:"Buckle Up", desc:"Start a fully repaired car with full T3 engine parts", cat:"building", grp:false, players:1, hidden:false},
+  {id:"ACH_SCIENTIST", name:"Something of a Scientist Myself", desc:"Kill 5 scientists", cat:"combat", grp:false, players:1, hidden:true},
+  {id:"ACH_APEX_PRED", name:"Apex Predator", desc:"Kill 3 sharks with a speargun", cat:"combat", grp:false, players:1, hidden:false},
+  {id:"ACH_DEATH_ABOVE", name:"Death from Above", desc:"Kill another player with the MLRS", cat:"combat", grp:false, players:1, hidden:false},
+  {id:"ACH_ON_TRACK", name:"On Track", desc:"Kill 10 Tunnel Dwellers while on a moving work cart", cat:"combat", grp:false, players:1, hidden:false},
+  {id:"ACH_CAPTAIN_NOW", name:"I'm the Captain Now", desc:"Reach the bridge of the Cargo Ship", cat:"exploration", grp:false, players:1, hidden:true},
+  {id:"ACH_ON_DECK", name:"On the Deck", desc:"Land a minicopter on an oil rig helipad", cat:"exploration", grp:false, players:1, hidden:true},
+  {id:"ACH_HEAVY_INDUSTRY", name:"Heavy Industry", desc:"Activate the Excavator", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_TERROR_DEEP", name:"Terror In The Deep", desc:"Travel to an underwater lab with a submarine", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_PRO_ANGLER", name:"Pro Angler", desc:"Catch one of every fish", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_ARCTIC_SPEED", name:"Arctic Speed", desc:"Acquire a snowmobile in an Arctic Research Base", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_THREAD_NEEDLE", name:"Thread the Needle", desc:"Land a Minicopter on the Cargo Ship", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_GIDDY_UP", name:"Giddy Up!", desc:"Ride a horse for 1km", cat:"exploration", grp:false, players:1, hidden:true},
+  {id:"ACH_BATTLE_BUS", name:"Battle Bus", desc:"Drive a modular car with 4 passengers", cat:"vehicles", grp:true, players:5, hidden:false},
+  {id:"ACH_RUST_AIR", name:"Rust Air", desc:"Pilot a Scrap Transport Helicopter with 5 passengers", cat:"vehicles", grp:true, players:6, hidden:false},
+  {id:"ACH_SMOOTH_SAILING", name:"Smooth Sailing", desc:"Travel 3km with a companion in a Kayak", cat:"vehicles", grp:true, players:2, hidden:false},
+  {id:"ACH_WASTE_NOT", name:"Waste Not, Want Not", desc:"Recycle 10 cars at Junkyard", cat:"vehicles", grp:false, players:1, hidden:false},
+  {id:"ACH_COOL_KIDS", name:"Cool Kids Club", desc:"Be in a team where every member is on a Boogie Board or Inner Tube (4+ members)", cat:"social", grp:true, players:4, hidden:false},
+  {id:"ACH_PARTY_BOAT", name:"Party Boat", desc:"Dance with 2 other players at the front of the Cargo Ship", cat:"social", grp:true, players:3, hidden:false},
+  {id:"ACH_BAND_TOGETHER", name:"Getting the Band Together", desc:"Join a team of 4 where everyone has instruments equipped", cat:"social", grp:true, players:4, hidden:true},
+  {id:"ACH_BAD_NEIGHBOR", name:"Bad Neighbor", desc:"Use a megaphone while in another player's TC radius", cat:"social", grp:true, players:2, hidden:false},
+  {id:"ACH_ON_RECORD", name:"On the Record", desc:"Record another player speaking onto a Cassette", cat:"social", grp:true, players:2, hidden:false},
+  {id:"ACH_LIKE_NOBODY", name:"Like Nobody's Watching", desc:"Dance near a Boom Box on an active Disco Floor", cat:"social", grp:true, players:2, hidden:false},
+  {id:"ACH_PAPARAZZI", name:"Paparazzi", desc:"Take a photo of another player", cat:"social", grp:true, players:2, hidden:false},
+  {id:"ACH_FRIENDLY", name:"Friendly Neighbour", desc:"Wave at 5 different players", cat:"social", grp:true, players:2, hidden:false},
+  {id:"ACH_BIG_BROTHER", name:"Big Brother", desc:"Watch another player through a CCTV camera", cat:"social", grp:true, players:2, hidden:false},
+  {id:"ACH_FIRST_NOTES", name:"First Notes", desc:"Play your first instrument", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_MAESTRO", name:"Musical Maestro", desc:"Play every instrument", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_LASER", name:"I Can No Longer See", desc:"Stare into a laser light for 30 seconds", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_SOUNDTRACK", name:"I Should Buy This Soundtrack", desc:"Listen to the Rust soundtrack from a Boom Box for 30 seconds", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_FULL_COLLECTION", name:"Full Collection", desc:"Play an instrument while floating in an Inner Tube while listening to a Boom Box", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_SOAKED", name:"Soaked", desc:"Soak another player above the damage threshold using a water gun", cat:"dlc", grp:true, players:2, hidden:false},
+  {id:"ACH_LIQUIDATOR", name:"Liquidator", desc:"Get a kill using a water gun", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_NO_PRESSURE", name:"No Pressure", desc:"Get a kill with a super soaker pumped at lowest pressure", cat:"dlc", grp:false, players:1, hidden:false},
+  {id:"ACH_RADICAL", name:"Radical", desc:"Splash an irradiated player with a Water Pistol", cat:"dlc", grp:true, players:2, hidden:false},
+  {id:"ACH_SUNGLASSES", name:"Sunglasses at Night", desc:"Equip sunglasses after the sun goes down", cat:"dlc", grp:false, players:1, hidden:true},
+  {id:"ACH_FRESH_GRADUATE", name:"Fresh Graduate", desc:"Complete the Tutorial Island", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_SHIPSHAPE", name:"Shipshape", desc:"Build your first boat", cat:"vehicles", grp:false, players:1, hidden:false},
+  {id:"ACH_NEW_HORIZONS", name:"New Horizons", desc:"Enter the Deep Sea", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_SAFE_HARBOR", name:"Safe Harbor", desc:"Reach a Floating City", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_HOSTILE_WATERS", name:"Hostile Waters", desc:"Start opening a locked crate on a Ghost Ship", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_TREASURE_AHOY", name:"Treasure Ahoy!", desc:"Open 5 loot containers on Tropical Islands", cat:"exploration", grp:false, players:1, hidden:false},
+  {id:"ACH_NEED_FIBRE", name:"Need More Fibre", desc:"Eat 10 coconuts", cat:"survival", grp:false, players:1, hidden:false},
+  {id:"ACH_OCEANS_BATTLE", name:"Oceans Are Now Battlefields", desc:"Hit another boat with a cannon", cat:"combat", grp:false, players:1, hidden:false},
+  {id:"ACH_STOLEN_GOODS", name:"Stolen Goods", desc:"Kill a player with a weapon on a stolen PT boat", cat:"combat", grp:false, players:1, hidden:false},
+  {id:"ACH_WHERES_BOAT", name:"Dude, Where's My Boat?", desc:"Swim 200M in the deep sea", cat:"exploration", grp:false, players:1, hidden:true},
+  {id:"ACH_SWIM_FISHES", name:"Swim With the Fishes", desc:"Jump off a plank while wearing handcuffs and a hood (needs another player)", cat:"social", grp:true, players:2, hidden:true},
+  {id:"ACH_PEW_PEW", name:"Pew Pew", desc:"Hidden achievement — revealed on unlock", cat:"combat", grp:false, players:1, hidden:true},
+];
+
+const MEDALS = [
+  {id:"MEDAL_BETA",      name:"Founding Member",   icon:"🧪",rarity:"legendary",desc:"Joined during early access"},
+  {id:"MEDAL_FIRST_OP",  name:"First Blood",       icon:"⚔️", rarity:"common",  desc:"Led your first coalition op"},
+  {id:"MEDAL_5_OPS",     name:"Field Commander",   icon:"🎖️", rarity:"common",  desc:"Led 5 coalition ops"},
+  {id:"MEDAL_5_STAR",    name:"Five Star General",  icon:"⭐",rarity:"epic",    desc:"Reached a 5.0 star rating"},
+  {id:"MEDAL_FIRST_JOIN",name:"Enlisted",           icon:"🪖",rarity:"common",  desc:"Joined your first coalition"},
+  {id:"MEDAL_ASSASSIN5", name:"Shadow Operative",  icon:"🗡️",rarity:"rare",    desc:"Earned Assassin role 5 times"},
+  {id:"MEDAL_BUILDER5",  name:"Master Builder",    icon:"🔨",rarity:"rare",    desc:"Earned Builder role 5 times"},
+  {id:"MEDAL_ACH_HUNT",  name:"Achievement Hunter",icon:"🏆",rarity:"common",  desc:"Joined an achievement hunt coalition"},
+  {id:"MEDAL_ACH_ORG",   name:"Hunt Master",       icon:"📋",rarity:"rare",    desc:"Organised an achievement hunt"},
+  {id:"MEDAL_DISCORD",   name:"Connected",         icon:"💬",rarity:"common",  desc:"Linked your Discord account"},
+  {id:"MEDAL_RUSTPLUS",  name:"Signal Acquired",   icon:"📡",rarity:"common",  desc:"Paired Rust+ on a live coalition"},
+  {id:"MEDAL_25_OPS",    name:"War Veteran",       icon:"🏅",rarity:"rare",    desc:"Led 25 coalition ops"},
+];
+
+/* ===== STATE ===== */
+var S = {
+  server: SERVERS[0],
+  coalitions: JSON.parse(JSON.stringify(SEED_COALITIONS)),
+  lb: [
+    {id:"p1",name:"Ferret_Actual", ops:23,stars:4.8,reviews:31},
+    {id:"p2",name:"QuietWolf99",   ops:19,stars:4.9,reviews:22},
+    {id:"p3",name:"BaldEagle_UK",  ops:19,stars:4.2,reviews:18},
+    {id:"p4",name:"ScrapKingJr",   ops:14,stars:4.6,reviews:12},
+    {id:"p5",name:"NakedAndAfraid",ops:9, stars:3.9,reviews:7},
+  ],
+  roster: JSON.parse(JSON.stringify(ROSTER)),
+  tab: "coalitions",
+  profile: false,
+  coalition: null,
+  debrief: false,
+  debriefSel: {},
+  tier: "free",
+  discord: false,
+  rustplus: false,
+  alerts: [],
+  pins: [],
+  pinMode: "zerg_sighting",
+  drawing: false,
+  pinFired: false,
+  showCreate: false,
+  showReview: false,
+  revStars: 0,
+  revTags: [],
+  achCat: "all",
+  achSearch: "",
+  achGroupOnly: false,
+  unlockedAch: {"ACH_VISIT_ROAD":1,"ACH_COLLECT_WOOD_100":1,"ACH_KILL_ANIMAL":1,"ACH_CRAFT_CAMPFIRE":1,"ACH_CONSTRUCT_BASE":1,"ACH_CAPTAIN_NOW":1,"ACH_FIRST_NOTES":1,"ACH_GIDDY_UP":1,"ACH_SEALBREAKER":1},
+  earnedMedals: ["MEDAL_BETA","MEDAL_FIRST_JOIN","MEDAL_FIRST_OP","MEDAL_DISCORD"],
+};
+
+/* ===== HELPERS ===== */
+function stars(n,total){total=total||5;return "★".repeat(Math.round(n))+"☆".repeat(total-Math.round(n));}
+function ey(t){return '<span class="ey">'+t+'</span>';}
+function genBadge(g){
+  if(!g||(!g.stars&&g.ops===0)) return '<span class="gen-b nw">New General — '+(g?g.name:"?")+'</span>';
+  var f=stars(g.stars);
+  var cl=g.stars>=4?"hi":g.stars>=2?"mid":"lo";
+  return '<span class="gen-b '+cl+'">'+f+'&nbsp;&nbsp;'+g.name+' &middot; '+g.ops+' ops led</span>';
+}
+function roleCounts(tags){
+  var c={};
+  tags.forEach(function(t){c[t]=(c[t]||0)+1;});
+  return Object.entries(c).map(function(e){
+    var rt=ROLE_TAGS.find(function(r){return r.id===e[0];});
+    return '<span class="r-tag">'+(rt?rt.icon:"")+" "+(rt?rt.label:e[0])+(e[1]>1?" x"+e[1]:"")+"</span>";
+  }).join("");
+}
+
+var _adIdx=0;
+function adUnit(cls){
+  if(S.tier==="premium")return "";
+  var a=AD_POOL[_adIdx%AD_POOL.length]; _adIdx++;
+  return '<div class="ad '+cls+'"><span class="ad-lbl">Advertisement</span><div class="ad-icon">'+a.icon+'</div><div><div class="ad-title">'+a.title+'</div><div class="ad-desc">'+a.desc+'</div><button class="ad-cta">'+a.cta+' &#8599;</button></div></div>';
+}
+function nudge(){
+  if(S.tier==="premium")return "";
+  return '<div class="nudge"><span>Upgrade to <strong>General</strong> to remove ads, lead ops and earn your star ranking.</span><button id="btnUpgrade">Go Premium</button></div>';
+}
+
+/* ===== RENDER ===== */
+function render(){
+  var active = S.coalition ? (S.coalitions[S.server.id]||[]).find(function(c){return c.id===S.coalition;}) : null;
+  var main = "";
+  if(S.profile)                   main = profileView();
+  else if(S.debrief && active)    main = debriefView(active);
+  else if(active)                 main = opsView(active);
+  else if(S.tab==="leaderboard")  main = lbView();
+  else                            main = feedView();
+
+  document.getElementById("app").innerHTML =
+    topbar() + sidebar() + mainPanel(main, active) + alertsCol();
+
+  if(S.showCreate) document.body.insertAdjacentHTML("beforeend", createModal());
+  if(S.showReview) document.body.insertAdjacentHTML("beforeend", reviewModal());
+
+  bind();
+}
+
+function topbar(){
+  return '<div class="topbar">'+
+    '<div class="brand">'+
+      '<span class="brand-name">Coalition</span>'+
+      '<span class="brand-tag">Anti-Zerg Network</span>'+
+    '</div>'+
+    '<div class="topbar-r">'+
+      '<div class="pill'+(S.discord?" on":"")+'" id="discordPill"><span class="dot"></span>'+(S.discord?"Discord Linked":"Link Discord")+'</div>'+
+      '<button class="tier-btn'+(S.tier==="premium"?" premium":"")+'" id="tierBtn">'+(S.tier==="premium"?"&#9733; General (Premium)":"Free &middot; Recruit")+' &mdash; toggle</button>'+
+      '<button class="tier-btn'+(S.profile?" active":"")+'" id="btnProfile" style="letter-spacing:0">&#128100; My Profile</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function sidebar(){
+  var btns = SERVERS.map(function(sv){
+    var pct=Math.round(sv.pop/sv.max*100);
+    return '<button class="srv-btn'+(sv.id===S.server.id?" on":"")+'" data-srv="'+sv.id+'">'+
+      '<div class="srv-name">'+sv.name+'</div>'+
+      '<div class="srv-meta"><span>'+sv.pop+'/'+sv.max+'</span><span>wipe '+sv.wipe+'</span></div>'+
+      '<div class="pop-bar"><div class="pop-fill'+(pct>=90?" full":"")+'" style="width:'+pct+'%"></div></div>'+
+    '</button>';
+  }).join("");
+  return '<div class="sidebar"><div class="sb-hd">Servers</div><div class="srv-list">'+btns+'</div>'+
+    '<div class="sb-ft">Coalitions expire after 3h inactivity.<br>Discord channels auto-created &amp; destroyed.</div></div>';
+}
+
+function mainPanel(main, active){
+  return '<div class="main">'+
+    '<div class="main-hd">'+
+      '<div class="tabs">'+
+        '<button class="tab'+(S.tab==="coalitions"&&!active&&!S.profile?" on":"")+'" id="tabFeed">Coalitions</button>'+
+        '<button class="tab'+(S.tab==="leaderboard"&&!active&&!S.profile?" on":"")+'" id="tabLB">General Rankings &#9733;</button>'+
+      '</div>'+
+      (!active&&!S.profile?'<button class="btn'+(S.tier!=="premium"?" locked":"")+'" id="btnCreate">'+(S.tier==="premium"?"+ Start Coalition":"&#128274; General Required")+'</button>':"")+
+    '</div>'+
+    '<div class="body">'+main+'</div>'+
+  '</div>';
+}
+
+/* ===== VIEWS ===== */
+function feedView(){
+  var list = S.coalitions[S.server.id]||[];
+  _adIdx=0;
+  var cards = list.map(function(c,i){
+    return coalCard(c) + (i%2===1 ? adUnit("") : "");
+  }).join("");
+  return '<div class="feed-hd">'+ey("Active Coalitions — "+S.server.name)+'</div>'+
+    nudge()+
+    (S.tier!=="premium"?'<div class="rec-note">Browsing as a <strong>Recruit</strong>. Upgrade to General (premium) to lead ops, remove ads, and appear on the rankings board.</div>':"")+
+    (list.length===0?'<div class="empty"><p>No active coalitions on this server yet.</p>'+(S.tier==="premium"?'<button class="btn" id="btnCreateEmpty">Start the first one</button>':'')+'</div>':cards);
+}
+
+function coalCard(c){
+  var huntBadge = c.hunt?'<span class="badge-sm badge-hunt">&#127942; Achievement Hunt</span>':"";
+  var featBadge = c.bumped?'<span class="badge-sm badge-feat">Featured</span>':"";
+  return '<div class="c-card'+(c.bumped?" bumped":"")+(c.hunt?" hunt":"")+'">'+
+    '<div>'+
+      '<div class="c-title">'+featBadge+huntBadge+c.title+'</div>'+
+      '<div class="c-meta">'+
+        (c.hunt?'<span>&#127919; '+c.huntName+'</span><span>&middot;</span>':"")+'<span>Grid <span class="gr">'+c.grid+'</span></span><span>&middot;</span><span>'+c.members+' players</span><span>&middot;</span><span>'+c.gear+'</span>'+
+      '</div>'+
+      genBadge(c.gen)+
+    '</div>'+
+    '<button class="join-btn" data-join="'+c.id+'">Join &rarr;</button>'+
+  '</div>';
+}
+
+function lbView(){
+  _adIdx=1;
+  var ranked=[].concat(S.lb).sort(function(a,b){return b.stars!==a.stars?b.stars-a.stars:b.ops-a.ops;});
+  var rows=ranked.map(function(p,i){
+    var rc=["r1","r2","r3"][i]||"";
+    return '<div class="lb-row">'+
+      '<div class="lb-rank '+rc+'">#'+(i+1)+'</div>'+
+      '<div><div class="lb-nm">'+p.name+'</div><div class="lb-sub">'+p.reviews+' recruit reviews</div></div>'+
+      '<div class="lb-stars"><div class="lb-sf">'+stars(p.stars)+'</div><div class="lb-sc">'+p.stars.toFixed(1)+' / 5.0</div></div>'+
+      '<div class="lb-ops">'+p.ops+'<div class="lb-ops-sub">ops led</div></div>'+
+    '</div>';
+  }).join("");
+  return '<div class="feed-hd">'+ey("General Rankings — "+S.server.name)+'</div>'+
+    adUnit("ad-leaderboard")+
+    nudge()+
+    '<div class="lb-note">Generals ranked by recruit star rating, then ops led. A 5&#9733; General has earned trust through fair loot splits, clear callouts and winning ops. A new General starts at 0&#9733; and earns their rank op by op.'+(S.tier!=="premium"?"<br><strong>Upgrade to appear on this board.</strong>":"")+'</div>'+
+    '<div class="lb-tbl">'+rows+'</div>';
+}
+
+function profileView(){
+  var unlocked=Object.keys(S.unlockedAch).length;
+  var total=ACHIEVEMENTS.length;
+  var pct=Math.round(unlocked/total*100);
+  var starStr=stars(S.lb[0].stars);
+  var statRows=[
+    ["Ops Led","23"],
+    ["Star Rating",'<span style="color:var(--yellow2)">'+starStr+' 4.8</span>'],
+    ["Reviews Received","31"],
+    ["Steam Achievements",unlocked+" / "+total],
+    ["Hours on Record","2,340h"],
+  ].map(function(r){return '<div class="stat-row"><span class="stat-lbl">'+r[0]+'</span><span class="stat-val">'+r[1]+'</span></div>';}).join("");
+
+  var medalHtml=S.earnedMedals.map(function(mid){
+    var m=MEDALS.find(function(x){return x.id===mid;});
+    if(!m)return "";
+    return '<span class="medal '+m.rarity+'" title="'+m.desc+'">'+m.icon+' '+m.name+'</span>';
+  }).join("");
+
+  return '<div class="prof-wrap">'+
+    '<div class="prof-l">'+
+      '<div class="prof-card">'+
+        '<div class="prof-avatar">&#129418;</div>'+
+        '<div class="prof-name">Ferret_Actual</div>'+
+        '<span class="prof-tier '+S.tier+'">'+(S.tier==="premium"?"&#9733; General":"Recruit")+'</span>'+
+        '<div style="margin-top:12px">'+statRows+'</div>'+
+        '<div style="margin-top:12px">'+
+          '<div style="display:flex;justify-content:space-between;margin-bottom:4px">'+ey("Achievement Progress")+'<span style="font-size:10px;color:var(--orange2);font-weight:700">'+pct+'%</span></div>'+
+          '<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div>'+
+        '</div>'+
+        '<div style="margin-top:12px">'+
+          ey("Role History")+'<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+
+          '<span class="r-tag">&#128247; Assassin x1</span><span class="r-tag">&#128296; Builder x2</span><span class="r-tag">&#127807; Farmer x1</span>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="prof-card">'+
+        ey("Coalition Medals")+'<div class="medals-wrap" style="margin-top:8px">'+medalHtml+'</div>'+
+        '<div style="font-size:10px;color:var(--text3);margin-top:8px">Earn medals by completing ops, roles and milestones.</div>'+
+      '</div>'+
+    '</div>'+
+    achBrowser()+
+  '</div>';
+}
+
+function achBrowser(){
+  var cats=["all","survival","building","combat","exploration","vehicles","social","dlc"];
+  var filtered=ACHIEVEMENTS.filter(function(a){
+    if(S.achCat!=="all"&&a.cat!==S.achCat)return false;
+    if(S.achGroupOnly&&!a.grp)return false;
+    if(S.achSearch&&a.name.toLowerCase().indexOf(S.achSearch.toLowerCase())<0&&a.desc.toLowerCase().indexOf(S.achSearch.toLowerCase())<0)return false;
+    return true;
+  });
+
+  var catBtns=cats.map(function(c){
+    return '<button class="cat-btn'+(S.achCat===c?" on":"")+'" data-cat="'+c+'">'+(c==="all"?"All":c.charAt(0).toUpperCase()+c.slice(1))+'</button>';
+  }).join("");
+
+  var cards=filtered.map(function(a){
+    var done=!!S.unlockedAch[a.id];
+    var badges=(done?'<span class="abadge done">&#10003; Unlocked</span>':"")+
+               (a.grp?'<span class="abadge grp">&#128101; Group</span>':"");
+    var action="";
+    if(done) action='<div style="font-size:10px;color:var(--green2)">&#10003; Already earned</div>';
+    else if(a.grp) action='<button class="hunt-btn'+(S.tier!=="premium"?" locked":"")+'" data-ach="'+a.id+'" data-achname="'+a.name+'" data-achp="'+a.players+'">'+(S.tier==="premium"?"&#127919; Start Achievement Hunt":"&#128274; General Required")+'</button>';
+    else action='<div style="font-size:10px;color:var(--text3)">Solo &mdash; complete in-game</div>';
+    return '<div class="ach-card'+(done?" done":"")+(a.grp&&!done?" grp":"")+'">'+
+      '<div class="ach-top"><div class="ach-name">'+(a.hidden&&!done?"????? (Hidden)":a.name)+'</div><div class="ach-badges">'+badges+'</div></div>'+
+      '<div class="ach-desc">'+(a.hidden&&!done?"Unlock to reveal.":a.desc)+'</div>'+
+      (a.grp?'<div class="ach-players">Needs '+a.players+'+ players</div>':"")+
+      action+
+    '</div>';
+  }).join("");
+
+  return '<div class="ach-wrap">'+
+    '<div>'+
+      ey("Steam Achievements — Rust ("+ACHIEVEMENTS.length+" total &middot; "+Object.keys(S.unlockedAch).length+" unlocked)")+
+      '<div class="ach-ctrl" style="margin-top:8px">'+
+        '<input class="ach-search" id="achSearch" placeholder="Search achievements&hellip;" value="'+S.achSearch+'"/>'+
+        '<button class="cat-btn'+(S.achGroupOnly?" on":"")+'" id="achGroupOnly">&#128101; Group Only</button>'+
+      '</div>'+
+      '<div class="ach-ctrl" style="margin-top:6px">'+catBtns+'</div>'+
+    '</div>'+
+    '<div class="ach-grid">'+(filtered.length===0?'<div style="color:var(--text3);padding:20px;font-size:12px">No achievements match.</div>':cards)+'</div>'+
+  '</div>';
+}
+
+function opsView(c){
+  var rosterHtml=S.roster.map(function(m){
+    return '<div class="r-chip">'+
+      '<span class="rank-badge '+m.role+'">'+(m.role==="general"?"&#11088; Gen":"Recruit")+'</span>'+
+      '<div><div class="r-name">'+m.name+'</div>'+(m.tags.length?'<div class="r-tags">'+roleCounts(m.tags)+'</div>':"")+'</div>'+
+    '</div>';
+  }).join("");
+
+  var mapHtml=buildMapGrid();
+
+  return '<div class="ops-wrap">'+
+    '<div class="briefing">'+
+      '<div class="b-top">'+
+        '<div>'+
+          '<div class="b-lbl">Operation Briefing</div>'+
+          '<div class="b-title">'+c.title+'</div>'+
+          '<div class="b-obj">Counter-raid at grid <strong>'+c.grid+'</strong></div>'+
+        '</div>'+
+        '<div class="b-acts">'+
+          '<button class="btn sm" id="btnDebrief">&#10003; Mission Complete</button>'+
+          '<button class="btn-ghost" id="btnLeave">Leave Op</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="info-grid">'+
+        '<div class="ib"><div class="lbl">Gear (Operation Uniform)</div><div class="val">'+c.gear+'</div></div>'+
+        '<div class="ib"><div class="lbl">Comms</div><div class="val">'+(S.discord?'<a href="#">#op-auto-created &#8599;</a>':c.comms)+'</div></div>'+
+        '<div class="ib"><div class="lbl">Roster &mdash; '+S.roster.length+' players</div><div class="val"><div class="roster-grid">'+rosterHtml+'</div></div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="map-sec">'+
+      '<div class="map-hd">'+
+        ey("Live Tactical Map &mdash; "+c.grid)+
+        '<div class="pin-ctrl">'+
+          '<button class="pin-btn zerg'+(S.pinMode==="zerg_sighting"&&!S.drawing?" on":"")+'" id="pinZ">&#9679; Zerg Sighting</button>'+
+          '<button class="pin-btn breach'+(S.pinMode==="breach_point"&&!S.drawing?" on":"")+'" id="pinB">&#9679; Breach Point</button>'+
+          '<button class="pin-btn draw'+(S.tier!=="premium"?" locked":S.drawing?" on":"")+'" id="pinD">&#9999; Tactical Drawing '+(S.tier!=="premium"?"&#128274;":"")+'</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="map-scroll">'+mapHtml+'</div>'+
+      '<div class="map-ft">Click any cell to drop a pin &middot; Simulated teammate pin at K14 after ~3s</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildMapGrid(){
+  var h='<div class="map-grid" style="grid-template-columns:24px repeat('+COLS.length+',22px)">';
+  h+='<div class="mhd"></div>';
+  COLS.forEach(function(c){h+='<div class="mhd">'+c+'</div>';});
+  ROWS.forEach(function(row){
+    h+='<div class="mrl">'+row+'</div>';
+    COLS.forEach(function(col){
+      var cp=S.pins.filter(function(p){return p.col===col&&p.row===row;});
+      h+='<button class="mcell" data-col="'+col+'" data-row="'+row+'">'+
+        cp.map(function(p){return '<span class="pin '+p.type+(p.team?" team":"")+'"></span>';}).join("")+
+      '</button>';
+    });
+  });
+  return h+'</div>';
+}
+
+function debriefView(c){
+  var recruits=S.roster.filter(function(m){return m.role==="recruit";});
+  var cards=recruits.map(function(r){
+    var sel=S.debriefSel[r.id]||{};
+    var roleBtns=ROLE_TAGS.map(function(rt){
+      return '<button class="role-btn'+(sel.tag===rt.id?" sel":"")+'" data-rid="'+r.id+'" data-role="'+rt.id+'">'+rt.icon+' '+rt.label+'</button>';
+    }).join("");
+    return '<div class="db-card">'+
+      '<div class="db-player"><span class="rank-badge recruit">Recruit</span>'+r.name+'</div>'+
+      '<div class="role-picker">'+roleBtns+'</div>'+
+      '<textarea class="note-field" rows="2" placeholder="Optional note for '+r.name+'&hellip;" data-note="'+r.id+'">'+(sel.note||"")+'</textarea>'+
+    '</div>';
+  }).join("");
+  return '<div style="margin-bottom:14px">'+ey("Post-Op Debrief &mdash; "+c.title)+
+    '<p style="font-size:12px;color:var(--text2);margin:6px 0">Assign a role to each recruit. These stack on their profile and build their track record over time.</p></div>'+
+    '<div class="db-grid">'+cards+'</div>'+
+    '<div style="display:flex;gap:10px;margin-top:16px">'+
+      '<button class="btn" id="btnSubmitDebrief">Submit Debrief &amp; Complete Op</button>'+
+      '<button class="btn-ghost" id="btnCancelDebrief">Back</button>'+
+    '</div>';
+}
+
+function alertsCol(){
+  var inOp=!!S.coalition;
+  var feed="";
+  if(!inOp) feed='<div class="al-empty">Join a coalition to activate the alert feed.</div>';
+  else if(!S.rustplus) feed='<div class="al-empty"><div style="font-size:28px;margin-bottom:8px">&#128225;</div>Pair Rust+ to receive live death &amp; event alerts in this panel and your Discord channel.'+(S.tier==="premium"?'<br><button class="pair-btn" id="btnPairRust">Pair Rust+ Now</button>':'<br><button class="pair-btn locked">&#128274; Premium Required</button>')+'</div>';
+  else if(!S.alerts.length) feed='<div class="al-empty"><div style="font-size:28px;margin-bottom:8px">&#128225;</div>Connected. Waiting for events&hellip;</div>';
+  else feed=[].concat(S.alerts).reverse().map(function(a){
+    var m=ALERT_META[a.type]||ALERT_META.cargo;
+    var t=new Date(a.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    return '<div class="al-item '+a.type+'">'+
+      '<span class="al-icon">'+m.icon+'</span>'+
+      '<div><div class="al-title">'+m.title(a)+'</div><div class="al-sub">'+m.sub(a)+'</div></div>'+
+      '<span class="al-time">'+t+'</span>'+
+    '</div>';
+  }).join("");
+
+  var adHtml="";
+  if(S.tier!=="premium"){
+    adHtml='<div class="al-ad">'+
+      '<div style="font-size:8px;color:var(--border2);text-transform:uppercase;letter-spacing:.1em;position:absolute;top:4px;left:8px">Advertisement</div>'+
+      '<div class="al-ad-icon">&#127919;</div>'+
+      '<div><div class="al-ad-title">Rustoria Premium Servers</div><div class="al-ad-desc">Low ping, active admins, regular wipes.</div></div>'+
+    '</div>';
+  }
+
+  return '<div class="alerts-col">'+
+    '<div class="al-hd">'+(S.rustplus?'<span class="live-dot"></span>':"")+ey(S.rustplus?"Rust+ Alerts &mdash; Live":"Rust+ Alerts")+'</div>'+
+    '<div class="al-feed">'+feed+'</div>'+
+    adHtml+
+  '</div>';
+}
+
+function createModal(){
+  return '<div class="overlay" id="covr">'+
+    '<div class="modal">'+
+      '<h3>Start a Coalition</h3>'+
+      '<label class="f-lbl">Title</label><input class="f-inp" id="nTitle" placeholder="Counter-Raid Zerg at H12"/>'+
+      '<label class="f-lbl">Target Grid</label><input class="f-inp" id="nGrid" placeholder="H12" style="width:120px"/>'+
+      '<label class="f-lbl">Gear Requirements</label><input class="f-inp" id="nGear" placeholder="Metal facemask &middot; AK &middot; 3+ med syringes"/>'+
+      '<div class="m-acts"><button class="m-cancel" id="cxCreate">Cancel</button><button class="m-submit" id="okCreate">Launch Coalition</button></div>'+
+    '</div>'+
+  '</div>';
+}
+
+function reviewModal(){
+  var starBtns=[1,2,3,4,5].map(function(n){return '<button class="star-btn'+(n<=S.revStars?" on":"")+'" data-star="'+n+'">&#9733;</button>';}).join("");
+  var tagBtns=REV_TAGS.map(function(t){return '<span class="t-chip'+(S.revTags.indexOf(t.id)>=0?" sel":"")+'" data-tag="'+t.id+'">'+t.label+'</span>';}).join("");
+  return '<div class="overlay" id="rovr">'+
+    '<div class="modal">'+
+      '<h3>Rate a Teammate</h3>'+
+      '<label class="f-lbl">Player name</label><input class="f-inp" id="revName" placeholder="Their in-game name"/>'+
+      '<label class="f-lbl">Star rating</label>'+
+      '<div class="star-row">'+starBtns+'</div>'+
+      '<label class="f-lbl">What stood out?</label>'+
+      '<div class="tag-row">'+tagBtns+'</div>'+
+      '<div class="m-acts"><button class="m-cancel" id="cxReview">Cancel</button><button class="m-submit" id="okReview"'+(S.revStars===0?' disabled':'')+'>Submit Review</button></div>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ===== BIND ===== */
+function bind(){
+  function on(id,ev,fn){var el=document.getElementById(id);if(el)el.addEventListener(ev,fn);}
+  function all(sel,fn){document.querySelectorAll(sel).forEach(fn);}
+
+  on("tierBtn","click",function(){S.tier=S.tier==="free"?"premium":"free";render();});
+  on("discordPill","click",function(){S.discord=!S.discord;render();});
+  on("btnProfile","click",function(){S.profile=!S.profile;S.coalition=null;S.debrief=false;render();});
+  on("btnUpgrade","click",function(){S.tier="premium";render();});
+
+  on("tabFeed","click",function(){S.tab="coalitions";S.profile=false;render();});
+  on("tabLB","click",function(){S.tab="leaderboard";S.profile=false;render();});
+
+  all("[data-srv]",function(el){el.addEventListener("click",function(){
+    S.server=SERVERS.find(function(s){return s.id===el.dataset.srv;});
+    S.coalition=null;S.debrief=false;S.alerts=[];S.rustplus=false;render();
+  });});
+
+  on("btnCreate","click",function(){if(S.tier==="premium"){S.showCreate=true;render();}});
+  on("btnCreateEmpty","click",function(){S.showCreate=true;render();});
+  on("covr","click",function(e){if(e.target.id==="covr"){S.showCreate=false;render();}});
+  on("cxCreate","click",function(){S.showCreate=false;render();});
+  on("okCreate","click",function(){
+    var t=document.getElementById("nTitle").value.trim();
+    var g=document.getElementById("nGrid").value.trim();
+    var gear=document.getElementById("nGear").value.trim();
+    if(!t||!g)return;
+    var list=S.coalitions[S.server.id]||[];
+    list.unshift({id:"c"+Date.now(),title:t,grid:g,gear:gear||"No gear listed",comms:"discord.gg/tmp-new",members:1,bumped:false,gen:{name:"You",stars:0,ops:0},hunt:false});
+    S.showCreate=false;render();
+  });
+
+  all("[data-join]",function(el){el.addEventListener("click",function(){
+    S.coalition=el.dataset.join;S.pins=[];S.pinFired=false;S.alerts=[];S.debrief=false;
+    render();
+    setTimeout(function(){
+      if(!S.pinFired&&S.coalition){S.pinFired=true;S.pins.push({col:"K",row:14,type:"breach_point",team:true});render();}
+    },3500);
+  });});
+
+  on("btnLeave","click",function(){S.coalition=null;S.alerts=[];S.rustplus=false;S.debrief=false;render();});
+  on("btnDebrief","click",function(){S.debrief=true;S.debriefSel={};render();});
+  on("btnCancelDebrief","click",function(){S.debrief=false;render();});
+
+  all("[data-rid][data-role]",function(el){el.addEventListener("click",function(){
+    var rid=el.dataset.rid,role=el.dataset.role;
+    S.debriefSel[rid]=Object.assign({},S.debriefSel[rid]||{},{tag:role});render();
+  });});
+  all("[data-note]",function(el){el.addEventListener("input",function(){
+    S.debriefSel[el.dataset.note]=Object.assign({},S.debriefSel[el.dataset.note]||{},{note:el.value});
+  });});
+  on("btnSubmitDebrief","click",function(){
+    Object.keys(S.debriefSel).forEach(function(rid){
+      var sel=S.debriefSel[rid];
+      var m=S.roster.find(function(r){return r.id===rid;});
+      if(m&&sel.tag)m.tags.push(sel.tag);
+      var lb=S.lb.find(function(p){return p.name===m.name;});
+      if(lb)lb.ops+=1;
+    });
+    S.debrief=false;S.coalition=null;S.alerts=[];S.rustplus=false;S.tab="leaderboard";render();
+  });
+
+  on("pinZ","click",function(){S.pinMode="zerg_sighting";S.drawing=false;render();});
+  on("pinB","click",function(){S.pinMode="breach_point";S.drawing=false;render();});
+  on("pinD","click",function(){if(S.tier!=="premium")return;S.drawing=!S.drawing;render();});
+  all(".mcell",function(el){el.addEventListener("click",function(){
+    S.pins.push({col:el.dataset.col,row:parseInt(el.dataset.row),type:S.drawing?"drawn":S.pinMode});render();
+  });});
+
+  on("btnPairRust","click",function(){
+    S.rustplus=true;S.alerts=[];render();
+    ALERT_SCRIPT.forEach(function(ev){
+      setTimeout(function(){
+        if(!S.rustplus||!S.coalition)return;
+        S.alerts.push({type:ev.type,player:ev.player,killer:ev.killer,grid:ev.grid,ts:Date.now()});render();
+      },ev.delay);
+    });
+  });
+
+  on("rovr","click",function(e){if(e.target.id==="rovr"){S.showReview=false;render();}});
+  on("cxReview","click",function(){S.showReview=false;render();});
+  all("[data-star]",function(el){el.addEventListener("click",function(){S.revStars=parseInt(el.dataset.star);render();});});
+  all("[data-tag]",function(el){el.addEventListener("click",function(){
+    var t=el.dataset.tag;
+    var idx=S.revTags.indexOf(t);
+    if(idx>=0)S.revTags.splice(idx,1);else S.revTags.push(t);
+    render();
+  });});
+  on("okReview","click",function(){
+    var lb=S.lb[0];lb.reviews++;lb.stars=+((lb.stars*(lb.reviews-1)+S.revStars)/lb.reviews).toFixed(2);
+    S.showReview=false;S.tab="leaderboard";render();
+  });
+
+  // Achievement browser
+  on("achSearch","input",function(e){S.achSearch=e.target.value;render();});
+  on("achGroupOnly","click",function(){S.achGroupOnly=!S.achGroupOnly;render();});
+  all("[data-cat]",function(el){el.addEventListener("click",function(){S.achCat=el.dataset.cat;render();});});
+  all("[data-ach]",function(el){el.addEventListener("click",function(){
+    if(S.tier!=="premium")return;
+    var name=el.dataset.achname;
+    var players=parseInt(el.dataset.achp);
+    var list=S.coalitions[S.server.id]||[];
+    list.unshift({
+      id:"c"+Date.now(),title:"Achievement Hunt: "+name,grid:"TBD",members:1,bumped:false,
+      gear:"Need "+players+"+ players — check Steam guide for requirements",
+      comms:"discord.gg/tmp-hunt",
+      gen:{name:"You",stars:S.lb[0].stars,ops:S.lb[0].ops},
+      hunt:true,huntName:name
+    });
+    if(S.earnedMedals.indexOf("MEDAL_ACH_ORG")<0)S.earnedMedals.push("MEDAL_ACH_ORG");
+    S.profile=false;S.tab="coalitions";render();
+  });});
+}
+
+render();
+</script>
+</body>
+</html>
