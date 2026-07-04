@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -601,7 +601,10 @@ const MEDALS = [
 ];
 
 /* ===== STATE ===== */
+var STEAM_LOGIN_URL = "https://zzjkwnnadipinnsxuydo.supabase.co/functions/v1/steam-login";
+
 var S = {
+  me: null,          // real signed-in Steam user (null = still the demo persona)
   server: SERVERS[0],
   coalitions: JSON.parse(JSON.stringify(SEED_COALITIONS)),
   lb: [
@@ -694,6 +697,9 @@ function topbar(){
       '<div class="pill'+(S.discord?" on":"")+'" id="discordPill"><span class="dot"></span>'+(S.discord?"Discord Linked":"Link Discord")+'</div>'+
       '<button class="tier-btn'+(S.tier==="premium"?" premium":"")+'" id="tierBtn">'+(S.tier==="premium"?"&#9733; General (Premium)":"Free &middot; Recruit")+' &mdash; toggle</button>'+
       '<button class="tier-btn'+(S.profile?" active":"")+'" id="btnProfile" style="letter-spacing:0">&#128100; My Profile</button>'+
+      (S.me
+        ? '<div class="pill on" title="Signed in with Steam"><span class="dot"></span>'+String(S.me.name).replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>'
+        : '<a class="tier-btn" href="'+STEAM_LOGIN_URL+'" style="text-decoration:none">&#128100; Sign in with Steam</a>')+
     '</div>'+
   '</div>';
 }
@@ -793,8 +799,8 @@ function profileView(){
   return '<div class="prof-wrap">'+
     '<div class="prof-l">'+
       '<div class="prof-card">'+
-        '<div class="prof-avatar">&#129418;</div>'+
-        '<div class="prof-name">Ferret_Actual</div>'+
+        '<div class="prof-avatar">'+((S.me&&S.me.avatar)?'<img src="'+S.me.avatar+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'&#129418;')+'</div>'+
+        '<div class="prof-name">'+((S.me&&S.me.name)?String(S.me.name).replace(/</g,'&lt;').replace(/>/g,'&gt;'):'Ferret_Actual')+'</div>'+
         '<span class="prof-tier '+S.tier+'">'+(S.tier==="premium"?"&#9733; General":"Recruit")+'</span>'+
         '<div style="margin-top:12px">'+statRows+'</div>'+
         '<div style="margin-top:12px">'+
@@ -1115,6 +1121,69 @@ function bind(){
 }
 
 render();
+</script>
+
+<script type="module">
+// ============================================================================
+// Coalition — Steam sign-in (Stage 2)
+// Trades the one-time login pass in the URL for a real session, then loads
+// YOUR profile from the database and shows it in place of the demo persona.
+// ============================================================================
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// ---- CONFIG: paste your ANON (public) key below ----------------------------
+// Supabase dashboard -> Project Settings -> API -> "anon public" key.
+// This key is safe to put in the page (it's designed to be public).
+const SB_URL = "https://zzjkwnnadipinnsxuydo.supabase.co";
+const SB_ANON_KEY = "sb_publishable_lGJspAGwofIT7U0wHO7JdA_BqP9hZf0";
+// ----------------------------------------------------------------------------
+
+(async () => {
+  if (SB_ANON_KEY.startsWith("PASTE_")) {
+    console.warn("[Coalition] Add your anon key in index.html to enable Steam login.");
+    return;
+  }
+
+  const sb = createClient(SB_URL, SB_ANON_KEY);
+  const url = new URL(window.location.href);
+  const tokenHash = url.searchParams.get("token_hash");
+  const otpType = url.searchParams.get("type") || "email";
+
+  // If we just arrived from Steam, trade the pass for a session.
+  if (tokenHash) {
+    const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
+    if (error) {
+      console.error("[Coalition] Sign-in failed:", error.message);
+    }
+    // Clean the token out of the address bar either way.
+    window.history.replaceState({}, document.title, "/");
+  }
+
+  // Do we have a logged-in user (either just now, or from a previous visit)?
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+
+  // Load this user's own profile row.
+  const { data: profile, error: pErr } = await sb
+    .from("profiles")
+    .select("display_name, steam_avatar_url, steam_id, account_tier")
+    .eq("id", session.user.id)
+    .single();
+
+  if (pErr || !profile) {
+    console.error("[Coalition] Could not load profile:", pErr && pErr.message);
+    return;
+  }
+
+  // Hand the real identity to the app and re-draw.
+  window.S.me = {
+    name: profile.display_name || "Unknown",
+    avatar: profile.steam_avatar_url || "",
+    steamId: profile.steam_id || "",
+  };
+  if (profile.account_tier === "premium") window.S.tier = "premium";
+  window.render();
+})();
 </script>
 </body>
 </html>
