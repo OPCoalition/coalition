@@ -1,4 +1,4 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -854,6 +854,7 @@ function achBrowser(){
   return '<div class="ach-wrap">'+
     '<div>'+
       ey("Steam Achievements — Rust ("+ACHIEVEMENTS.length+" total &middot; "+Object.keys(S.unlockedAch).length+" unlocked)")+
+      (S.me?'<a class="tier-btn" href="'+STEAM_LOGIN_URL+'" style="text-decoration:none;margin-left:10px" title="Re-pull your unlocks from Steam">&#8635; Refresh from Steam</a>':"")+
       '<div class="ach-ctrl" style="margin-top:8px">'+
         '<input class="ach-search" id="achSearch" placeholder="Search achievements&hellip;" value="'+S.achSearch+'"/>'+
         '<button class="cat-btn'+(S.achGroupOnly?" on":"")+'" id="achGroupOnly">&#128101; Group Only</button>'+
@@ -1182,6 +1183,20 @@ const SB_ANON_KEY = "sb_publishable_lGJspAGwofIT7U0wHO7JdA_BqP9hZf0";
     steamId: profile.steam_id || "",
   };
   if (profile.account_tier === "premium") window.S.tier = "premium";
+
+  // Load THIS user's real Rust unlocks and feed them into the grid.
+  const { data: unlocks, error: uErr } = await sb
+    .from("user_steam_achievements")
+    .select("achievement_id")
+    .eq("user_id", session.user.id);
+  if (uErr) {
+    console.error("[Coalition] Could not load achievements:", uErr.message);
+  } else if (unlocks) {
+    const map = {};
+    for (const r of unlocks) map[r.achievement_id] = 1;
+    window.S.unlockedAch = map;   // replaces the demo's fake 9 with your real set
+  }
+
   window.render();
 })();
 </script>
